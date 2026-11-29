@@ -47,3 +47,6 @@ package/
 .codex*
 .claude
 .mimocode
+
+# local illustration generation workspace
+output/
