@@ -2,8 +2,15 @@
 # parts 按部分列出目录条目：填写 post（文章 slug）关联已发布文章，未填写则显示为待更新。
 agent-harness:
   name: Agent Harness 工程实战
-  description: 面向 Agent 开发工程师的系统专栏：聚焦模型之外的那 90%，从 Tool、Loop、Context、Multi-Agent 到安全、人机协同与可观测，配套 v0→v7 渐进式实战。
-  image: assets/images/columns/agent-harness-cover.jpg
+  description: |
+    面向 Agent 开发工程师的系统工程专栏：聚焦大语言模型之外的那 90%，拆解如何围绕概率性内核构建可靠、可恢复、可审计、可回归的生产级智能体运行时（Harness）。
+
+    很多团队都卡在同一个落差里：单轮 Demo 惊艳无比，但只要放进跨几十步的长任务、企业内网权限、并发工具调用和真实生产流量，Agent 就会失忆、死循环、乱调工具、出事无法复现。问题往往不在模型不够聪明，而在模型本身只是无状态函数，缺少外层那套确定性的工程系统。
+
+    本专栏共 9 大板块、50 篇体系化长文，完整覆盖 Harness 的七大核心子系统——Tool 工具系统、Loop 控制循环、Context 上下文工程、Multi-Agent 多智能体协作、Safety & Sandbox 安全沙箱、Human-in-the-Loop 人机协同、Observability 可观测与评测——并在终章探讨模型升级后如何清理过时的 Harness 负债。
+
+    全专栏坚持“远离黑盒胶水，吃透底层契约”，配套一条贯穿全程的 v0 → v7 渐进式实战线：从手写最小 ReAct 与多厂商 Provider 适配层起步，一路亲手搭建 MCP Client、可中断可续跑的 Hooks 循环、Prompt Cache 友好上下文引擎、主从上下文隔离、沙箱权限护栏、审批流与 Trace/回放/Eval 套件。无论你是准备自建业务 Agent 运行时，还是想把 Codex、Claude Code、WorkBuddy 这类成品工具用到极致，这里都能给你一套拿来即用的架构地图与工程方法论。
+  image: assets/images/columns/agent-harness-handdrawn-cover.jpg
   status: updating
   order: 100
   published: 2026-10-21
@@ -17,6 +24,7 @@ agent-harness:
     - title: 第二部分：Tool 工具系统
       items:
         - title: Function Calling 机制与 Provider 适配层
+          post: function-calling-and-provider-adapter
           note: 附 v0：最小 ReAct
         - title: MCP 与工具协议：适用场景、边界与真实坑点
         - title: 工具设计原则：粒度、命名、描述与语义边界

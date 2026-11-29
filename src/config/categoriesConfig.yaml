@@ -8,6 +8,7 @@ MCP:
 Harness:
   - context-enginer
   - harness-engineering
+  - function-calling-and-provider-adapter
 智能体开发:
   - intent-recognition
   - interrupt
