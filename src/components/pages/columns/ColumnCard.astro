@@ -44,6 +44,8 @@ const hiddenTagCount = (tags || []).length - visibleTags.length;
 const progressPercent =
 	totalCount > 0 ? Math.round((publishedCount / totalCount) * 100) : 0;
 
+const cardDescription = description?.replace(/\s+/g, " ").trim() || "";
+
 const gridCoverFullWidth =
 	siteConfig.postListLayout.grid.coverFullWidth ?? false;
 
@@ -133,9 +135,9 @@ const coverClass = gridCoverFullWidth
 			)}
 		</div>
 
-		{description && (
-			<p class="description text-sm text-neutral-600 dark:text-neutral-400 line-clamp-2 leading-relaxed mt-2" title={description}>
-				{description}
+		{cardDescription && (
+			<p class="description text-sm text-neutral-600 dark:text-neutral-400 line-clamp-2 leading-relaxed mt-2" title={cardDescription}>
+				{cardDescription}
 			</p>
 		)}
 

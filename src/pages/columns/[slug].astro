@@ -35,6 +35,13 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const { name: title, description, published, tags, status } = entry.data;
+const descriptionParagraphs = description
+	? description
+			.split(/\n+/)
+			.map((paragraph) => paragraph.trim())
+			.filter(Boolean)
+	: [];
+const metaDescription = descriptionParagraphs.join(" ").slice(0, 220) || title;
 
 const coverFilePath = entry.data.image.startsWith("assets/")
 	? ""
@@ -68,7 +75,7 @@ const tocHeadings = outline.parts.map((part, idx) => ({
 
 <MainGridLayout
 	title={title}
-	description={description || title}
+	description={metaDescription}
 	lang={entry.data.lang || undefined}
 	setOGTypeArticle={true}
 	postCoverImage={coverOg}
@@ -125,10 +132,12 @@ const tocHeadings = outline.parts.map((part, idx) => ({
 					)}
 				</div>
 
-				{description && (
-					<p class="mt-4 text-neutral-600 dark:text-neutral-400 leading-relaxed">
-						{description}
-					</p>
+				{descriptionParagraphs.length > 0 && (
+					<div class="mt-4 space-y-2.5 text-neutral-600 dark:text-neutral-400 leading-relaxed">
+						{descriptionParagraphs.map((paragraph) => (
+							<p>{paragraph}</p>
+						))}
+					</div>
 				)}
 
 				{entry.data.image && (
