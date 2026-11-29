@@ -21,6 +21,7 @@ import { getBannerVisibilityState } from "@/utils/banner-visibility-utils";
 import { getBackgroundImages, isHomePage } from "@/utils/layout-utils";
 import { resolveNavMenuLinks } from "@/utils/nav-menu-utils";
 import { getEffectiveSidebarState } from "@/utils/sidebar-effective-utils";
+import { isArticleDetailPage } from "@/utils/url-utils";
 import Layout from "./Layout.astro";
 
 import "@/styles/expressive-code.css";
@@ -69,8 +70,9 @@ const {
 } = Astro.props;
 
 const isHomePageCheck = isHomePage(Astro.url.pathname);
-const isPostPage = !!postSlug;
+const isPostPage = !!postSlug || isArticleDetailPage(Astro.url.pathname);
 const shouldRenderCategoryBar = !!siteConfig.categoryBar;
+const hideCategoryBarOnInitialLoad = isArticleDetailPage(Astro.url.pathname);
 const navbarWidthFull = siteConfig.navbar.widthFull ?? false;
 
 const banner = getBannerVisibilityState({
@@ -126,8 +128,15 @@ const {
                     
             {/* 主内容区包装器 - 包含静态栏位和swup容器，作为单个grid item */}
             <div id="content-column" class={staticBarClass}>
-                {/* 分类导航栏 - 全站渲染并显示 */}
-                {shouldRenderCategoryBar && <div id="category-bar-wrapper"><CategoryBar currentPostCategory={postCategory} /></div>}
+                {/* 分类导航栏 - 列表页显示，文章/专栏/项目详情页隐藏 */}
+                {shouldRenderCategoryBar && (
+                    <div
+                        id="category-bar-wrapper"
+                        class:list={[hideCategoryBarOnInitialLoad && "hidden"]}
+                    >
+                        <CategoryBar currentPostCategory={postCategory} />
+                    </div>
+                )}
                 {/* 主内容区 - 始终渲染，确保 Swup 容器存在 */}
                 <main
                     id="swup-container"

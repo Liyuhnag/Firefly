@@ -168,6 +168,8 @@ function initialActive(categoryName: string): {
 </style>
 
 <script>
+  import { isArticleDetailPage } from "@/utils/url-utils";
+
   let delayedCategoryBarScrollTimer: number | undefined;
 
   function getCategoryBarState(bar: HTMLElement, currentUrl: URL) {
@@ -258,6 +260,13 @@ function initialActive(categoryName: string): {
     currentUrl = new URL(window.location.href),
     options: { scrollBehavior?: ScrollBehavior; deferScroll?: boolean } = {},
   ) {
+    const wrapper = document.getElementById("category-bar-wrapper");
+    const isDetailPage = isArticleDetailPage(currentUrl.pathname);
+    if (wrapper) {
+      wrapper.classList.toggle("hidden", isDetailPage);
+    }
+    if (isDetailPage) return;
+
     const bar = document.getElementById("category-bar");
     if (!bar) return;
 

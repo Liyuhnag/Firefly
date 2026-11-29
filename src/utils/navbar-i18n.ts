@@ -18,6 +18,7 @@ const NAVBAR_DEFAULT_NAMES: Record<string, I18nKey> = {
 	// 页面
 	主页: I18nKey.home,
 	归档: I18nKey.archive,
+	全部文章: I18nKey.allPosts,
 	分类: I18nKey.categories,
 	标签: I18nKey.tags,
 	系列: I18nKey.series,
@@ -25,6 +26,7 @@ const NAVBAR_DEFAULT_NAMES: Record<string, I18nKey> = {
 	留言: I18nKey.guestbook,
 	动态: I18nKey.dynamic,
 	计划: I18nKey.plan,
+	专栏: I18nKey.columns,
 	项目: I18nKey.projects,
 	相册: I18nKey.gallery,
 	书签导航: I18nKey.booknav,

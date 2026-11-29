@@ -23,6 +23,8 @@ const pages = resolvePageToggles({
 	plan: true,
 	// 项目展示页开关
 	projects: true,
+	// 专栏页面开关
+	columns: true,
 	// 相册页面开关
 	gallery: true,
 	// 书签导航页面开关
@@ -78,7 +80,7 @@ export const siteConfig: SiteConfig = {
 	// 页面整体宽度（单位：rem）
 	// 数值越大可以让页面内容区域更宽
 	// 在使用单侧栏边栏时，建议调低一些宽度以获得更好的视觉效果。
-	pageWidth: 100,
+	pageWidth: 88,
 
 	// 网站Card样式配置
 	card: {
@@ -121,7 +123,7 @@ export const siteConfig: SiteConfig = {
 		// 导航栏标题
 		title: "taibai Blog",
 		// 全宽导航栏，导航栏是否占满屏幕宽度
-		widthFull: false,
+		widthFull: true,
 		// 导航菜单对齐方式，left：左对齐，center：居中
 		menuAlign: "center",
 		// 导航栏图标和标题是否跟随主题色
@@ -243,9 +245,9 @@ export const siteConfig: SiteConfig = {
 		// 是否显示上一篇/下一篇文章导航
 		postNavigation: true,
 		// 是否显示相关文章推荐
-		relatedPosts: true,
+		relatedPosts: false,
 		// 是否显示随机文章推荐
-		randomPosts: true,
+		randomPosts: false,
 		// OpenGraph图片功能，注意开启后要渲染很长时间，不建议本地调试的时候开启
 		generateOgImages: true,
 		// 沉浸阅读配置：电脑端文章详情页右下角按钮，进入后只留文章卡片+左侧目录

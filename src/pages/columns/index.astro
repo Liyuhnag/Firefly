@@ -1,0 +1,201 @@
+---
+import { Icon } from "astro-icon/components";
+import ColumnCard from "@/components/pages/columns/ColumnCard.astro";
+import { siteConfig } from "@/config";
+import I18nKey from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import "@/styles/pages/common.css";
+import "@/styles/pages/card-grid.css";
+import {
+	COLUMN_STATUS_KEYS,
+	getColumnStatusMeta,
+	resolveColumnOutline,
+} from "@/utils/columns-utils";
+import { getSortedColumns } from "@/utils/content-utils";
+import { getFileDirFromPath, removeFileExtension } from "@/utils/url-utils";
+
+if (!siteConfig.pages.columns) {
+	return Astro.redirect("/404/");
+}
+
+const title = i18n(I18nKey.columns);
+const description = i18n(I18nKey.columnsDescription);
+
+const columns = await getSortedColumns();
+const columnMeta = await Promise.all(
+	columns.map(async (c) => {
+		const outline = await resolveColumnOutline(c);
+		return {
+			id: removeFileExtension(c.id),
+			title: c.data.name,
+			description: c.data.description,
+			image: c.data.image,
+			basePath: c.data.image.startsWith("assets/")
+				? ""
+				: getFileDirFromPath(c.filePath || ""),
+			tags: c.data.tags,
+			published: c.data.published,
+			status: c.data.status,
+			publishedCount: outline.publishedCount,
+			totalCount: outline.totalCount,
+		};
+	}),
+);
+
+const statusFilters = COLUMN_STATUS_KEYS.map((key) => {
+	const meta = getColumnStatusMeta(key);
+	return { key, label: meta.label, icon: meta.icon };
+});
+---
+
+<MainGridLayout title={title} description={description}>
+	<section class="page-shell">
+		<header class="card-base page-header">
+			<div class="page-heading">
+				<div class="page-icon" aria-hidden="true">
+					<Icon name="material-symbols:menu-book" />
+				</div>
+				<div>
+					<h2>{title}</h2>
+					{description && <p>{description}</p>}
+				</div>
+			</div>
+			<div class="page-count" aria-label={title}>
+				<Icon name="material-symbols:menu-book" />
+				<strong>{columnMeta.length}</strong>
+				<span>{title}</span>
+			</div>
+
+			<column-filter style="grid-column: 1 / -1">
+				<div class="relative mb-3">
+					<Icon
+						name="material-symbols:search"
+						class="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500 text-lg pointer-events-none"
+					/>
+					<input
+						type="text"
+						data-search
+						placeholder={i18n(I18nKey.columnSearch)}
+						class="w-full pl-10 pr-4 py-2 rounded-xl border border-(--line-divider) bg-transparent text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-500 focus:border-(--primary) focus:ring-1 focus:ring-(--primary) outline-none transition-all duration-200 text-sm"
+					/>
+				</div>
+				<div class="flex flex-wrap items-center gap-2">
+					<button
+						type="button"
+						data-status="all"
+						class="category-pill px-3 py-1.5 rounded-full text-sm font-medium transition-colors duration-200"
+						data-active
+					>
+						{i18n(I18nKey.all)}
+					</button>
+					{statusFilters.map((s) => (
+						<button
+							type="button"
+							data-status={s.key}
+							class="category-pill px-3 py-1.5 rounded-full text-sm font-medium transition-colors duration-200 inline-flex items-center gap-1.5"
+						>
+							{s.icon && <Icon name={s.icon} class="text-base" />}
+							{s.label}
+						</button>
+					))}
+				</div>
+			</column-filter>
+		</header>
+
+		{columnMeta.length > 0 ? (
+			<div class="card-grid" style="--card-grid-min-width: 320px">
+				{columnMeta.map((c) => (
+					<ColumnCard
+						id={c.id}
+						title={c.title}
+						description={c.description}
+						image={c.image}
+						basePath={c.basePath}
+						tags={c.tags}
+						published={c.published}
+						status={c.status}
+						publishedCount={c.publishedCount}
+						totalCount={c.totalCount}
+					/>
+				))}
+			</div>
+		) : (
+			<div class="card-base flex flex-col items-center justify-center py-16 text-neutral-400 dark:text-neutral-500">
+				<Icon name="material-symbols:menu-book" class="text-6xl mb-4 opacity-50" />
+				<p class="text-lg">{i18n(I18nKey.columnEmpty)}</p>
+			</div>
+		)}
+
+		<div class="columns-empty hidden flex-col items-center justify-center py-12 text-neutral-400 dark:text-neutral-500">
+			<Icon name="material-symbols:search-off-rounded" class="text-4xl mb-3" />
+			<div class="text-sm">{i18n(I18nKey.searchNoResults)}</div>
+		</div>
+	</section>
+
+	<script slot="head" is:inline>
+		if (!customElements.get("column-filter")) {
+			class ColumnFilter extends HTMLElement {
+				selectedStatus = "all";
+				connectedCallback() {
+					this.addEventListener("click", this.handleClick);
+					this.addEventListener("input", this.handleInput);
+				}
+				disconnectedCallback() {
+					this.removeEventListener("click", this.handleClick);
+					this.removeEventListener("input", this.handleInput);
+				}
+				handleClick(e) {
+					const button = e.target.closest("button");
+					if (!button) return;
+					this.selectedStatus = button.dataset.status;
+					this.querySelectorAll("button").forEach((b) =>
+						b.removeAttribute("data-active"),
+					);
+					button.setAttribute("data-active", "");
+					this.applyFilters();
+				}
+				handleInput() {
+					this.applyFilters();
+				}
+				applyFilters() {
+					const container = this.closest(".page-shell");
+					if (!container) return;
+					const input = this.querySelector("[data-search]");
+					const query = (input?.value || "").toLowerCase().trim();
+					const cards = container.querySelectorAll(".column-card");
+					let hasVisible = false;
+					cards.forEach((card) => {
+						const statusMatch =
+							this.selectedStatus === "all" ||
+							card.dataset.status === this.selectedStatus;
+						const tags = (card.dataset.tags || "").toLowerCase();
+						const title = (
+							card.querySelector(".post-card-title")?.textContent || ""
+						).toLowerCase();
+						const desc = (
+							card.querySelector(".description")?.textContent || ""
+						).toLowerCase();
+						const searchMatch =
+							!query ||
+							title.includes(query) ||
+							desc.includes(query) ||
+							tags.includes(query);
+						if (statusMatch && searchMatch) {
+							card.style.display = "";
+							hasVisible = true;
+						} else {
+							card.style.display = "none";
+						}
+					});
+					const empty = container.querySelector(".columns-empty");
+					if (empty) {
+						empty.classList.toggle("hidden", hasVisible);
+						empty.classList.toggle("flex", !hasVisible);
+					}
+				}
+			}
+			customElements.define("column-filter", ColumnFilter);
+		}
+	</script>
+</MainGridLayout>

@@ -1,0 +1,169 @@
+---
+import { Icon } from "astro-icon/components";
+import CoverImage from "@/components/common/CoverImage.astro";
+import { siteConfig } from "@/config";
+import I18nKey from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
+import { getColumnStatusMeta } from "@/utils/columns-utils";
+import { formatDateToYYYYMMDD } from "@/utils/date-utils";
+import { url } from "@/utils/url-utils";
+
+interface Props {
+	id: string;
+	title: string;
+	description?: string;
+	image: string;
+	basePath?: string;
+	tags?: string[];
+	published?: Date;
+	status?: string;
+	publishedCount: number;
+	totalCount: number;
+}
+
+const {
+	id,
+	title,
+	description,
+	image,
+	basePath = "/",
+	tags,
+	published,
+	status,
+	publishedCount,
+	totalCount,
+} = Astro.props;
+
+const detailUrl = url(`/columns/${id}/`);
+const statusMeta = status ? getColumnStatusMeta(status) : null;
+
+const maxTags = 3;
+const visibleTags = (tags || []).slice(0, maxTags);
+const hiddenTagCount = (tags || []).length - visibleTags.length;
+
+const progressPercent =
+	totalCount > 0 ? Math.round((publishedCount / totalCount) * 100) : 0;
+
+const gridCoverFullWidth =
+	siteConfig.postListLayout.grid.coverFullWidth ?? false;
+
+const coverClass = gridCoverFullWidth
+	? "column-card-image group relative block aspect-video overflow-hidden"
+	: "column-card-image group relative block aspect-video overflow-hidden mx-4 mt-4 rounded-xl";
+---
+
+<div
+	class="column-card post-card-wrapper card-base flex flex-col w-full rounded-(--radius-large) overflow-hidden relative"
+	data-status={status || ""}
+	data-tags={tags?.join(",") || ""}
+>
+	<!-- 封面 -->
+	<a href={detailUrl} aria-label={title} class={coverClass}>
+		{image ? (
+			<CoverImage
+				src={image}
+				basePath={basePath}
+				alt={title}
+				class="w-full h-full transition-transform duration-300 group-hover:scale-110"
+				preview={false}
+			/>
+		) : (
+			<div class="w-full h-full bg-linear-to-br from-(--primary)/18 via-(--primary)/8 to-transparent dark:from-(--primary)/25 dark:via-(--primary)/10 flex flex-col items-center justify-center gap-2 px-6 text-center">
+				<Icon name="material-symbols:menu-book" class="text-(--primary) text-5xl opacity-85" />
+				<span class="text-xs font-semibold tracking-wider uppercase text-(--primary)/80">
+					{totalCount > 0 ? `${publishedCount} / ${totalCount}` : i18n(I18nKey.columns)}
+				</span>
+			</div>
+		)}
+		<div class="absolute inset-0 pointer-events-none z-10 transition group-hover:bg-black/30" />
+		<div class="absolute inset-0 pointer-events-none z-20 flex items-center justify-center">
+			<Icon
+				name="material-symbols:chevron-right-rounded"
+				class="transition opacity-0 scale-50 group-hover:opacity-100 group-hover:scale-100 text-white text-5xl"
+			/>
+		</div>
+		{statusMeta && (
+			<span
+				class={`absolute top-3 right-3 z-30 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium backdrop-blur-md ${statusMeta.coverClassName}`}
+			>
+				{statusMeta.icon && <Icon name={statusMeta.icon} class="text-sm" />}
+				{statusMeta.label}
+			</span>
+		)}
+	</a>
+
+	<!-- 内容 -->
+	<div class="post-card-content p-4 flex flex-col flex-1 min-h-0">
+		<a
+			href={detailUrl}
+			class="post-card-title font-bold text-[1.35rem] leading-[1.75rem] text-black/90 dark:text-white/90 line-clamp-1 hover:text-(--primary) transition-colors"
+		>
+			{title}
+		</a>
+
+		<!-- 时间 + 标签 -->
+		<div class="flex flex-wrap items-center gap-x-4 gap-y-2 mt-1">
+			{published && (
+				<div class="flex items-center">
+					<div class="meta-icon">
+						<Icon name="material-symbols:calendar-today-outline-rounded" class="text-xl" />
+					</div>
+					<span class="text-50 text-sm font-medium">{formatDateToYYYYMMDD(published)}</span>
+				</div>
+			)}
+			{visibleTags.length > 0 && (
+				<div class="flex items-center">
+					<div class="meta-icon">
+						<Icon name="material-symbols:tag-rounded" class="text-xl" />
+					</div>
+					<span class="flex flex-row flex-nowrap items-center">
+						{visibleTags.map((tag, i) => (
+							<span class="flex items-center">
+								{i !== 0 && (
+									<span class="mx-1.5 text-sm font-medium text-(--meta-divider)">/</span>
+								)}
+								<span class="text-50 text-sm font-medium whitespace-nowrap">{tag}</span>
+							</span>
+						))}
+						{hiddenTagCount > 0 && (
+							<span class="ml-1.5 text-50 text-sm font-medium">+{hiddenTagCount}</span>
+						)}
+					</span>
+				</div>
+			)}
+		</div>
+
+		{description && (
+			<p class="description text-sm text-neutral-600 dark:text-neutral-400 line-clamp-2 leading-relaxed mt-2" title={description}>
+				{description}
+			</p>
+		)}
+
+		<!-- 底部进度 + 入口 -->
+		<div class="mt-auto pt-4 flex flex-col gap-2">
+			{totalCount > 0 && (
+				<div>
+					<div class="flex items-center justify-between text-xs text-50 mb-1">
+						<span>已更 {publishedCount} / {totalCount} 篇</span>
+						<span class="tabular-nums font-medium text-(--primary)">{progressPercent}%</span>
+					</div>
+					<div class="h-1.5 w-full rounded-full bg-black/5 dark:bg-white/10 overflow-hidden">
+						<div
+							class="h-full rounded-full bg-(--primary) transition-all duration-300"
+							style={`width: ${progressPercent}%`}
+						/>
+					</div>
+				</div>
+			)}
+			<div class="flex items-center pt-1">
+				<a
+					href={detailUrl}
+					class="inline-flex items-center gap-1 text-xs font-medium text-neutral-500 dark:text-neutral-400 hover:text-(--primary) transition-colors ml-auto"
+				>
+					{i18n(I18nKey.columnDetails)}
+					<Icon name="material-symbols:chevron-right-rounded" class="text-sm" />
+				</a>
+			</div>
+		</div>
+	</div>
+</div>

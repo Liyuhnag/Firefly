@@ -110,6 +110,20 @@ export const ru: Translation = {
 	[Key.projectStatusDeveloping]: "В разработке",
 	[Key.projectStatusPublished]: "Опубликовано",
 	[Key.projectStatusArchived]: "В архиве",
+
+	// Страница колонок
+	[Key.columns]: "Колонки",
+	[Key.columnsDescription]:
+		"Системные технические колонки, публикуемые по главам.",
+	[Key.columnDetails]: "Оглавление",
+	[Key.columnBack]: "К списку колонок",
+	[Key.columnEmpty]: "Колонок пока нет",
+	[Key.columnSearch]: "Поиск колонок",
+	[Key.columnStatusPlanning]: "В планах",
+	[Key.columnStatusUpdating]: "Обновляется",
+	[Key.columnStatusCompleted]: "Завершена",
+	[Key.columnUpcoming]: "Скоро",
+	[Key.columnPublishedOnly]: "Только опубликованные",
 	[Key.guestbook]: "Гостевая книга",
 	[Key.guestbookDescription]:
 		"Добро пожаловать, оставьте свой след здесь, поделитесь своими мыслями и предложениями",

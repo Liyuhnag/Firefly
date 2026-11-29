@@ -1,0 +1,98 @@
+# 每个顶层键是专栏 ID，也用于专栏网址 /columns/<id>/。
+# parts 按部分列出目录条目：填写 post（文章 slug）关联已发布文章，未填写则显示为待更新。
+agent-harness:
+  name: Agent Harness 工程实战
+  description: 面向 Agent 开发工程师的系统专栏：聚焦模型之外的那 90%，从 Tool、Loop、Context、Multi-Agent 到安全、人机协同与可观测，配套 v0→v7 渐进式实战。
+  image: assets/images/columns/agent-harness-cover.jpg
+  status: updating
+  order: 100
+  published: 2026-10-21
+  tags: [Agent, Harness, 工程化]
+  parts:
+    - title: 第一部分：Harness 总览
+      items:
+        - title: Harness 全景图：模型之外的那 90%
+          post: harness-engineering
+
+    - title: 第二部分：Tool 工具系统
+      items:
+        - title: Function Calling 机制与 Provider 适配层
+          note: 附 v0：最小 ReAct
+        - title: MCP 与工具协议：适用场景、边界与真实坑点
+        - title: 工具设计原则：粒度、命名、描述与语义边界
+          note: 含 Bash、文件编辑案例
+        - title: 工具返回值与执行契约：截断、分页、错误信息、超时与幂等
+        - title: 工具膨胀怎么办：注册、延迟发现、动态加载与 Skills 渐进式披露
+        - title: 自己实现一个 MCP Client：让 Harness 接入外部工具
+          practice: v1
+
+    - title: 第三部分：Loop 控制循环
+      items:
+        - title: Agent Loop 解剖：从最小循环到多轮控制流与并发工具调度
+        - title: 流式输出、运行时中断与取消
+        - title: 停止条件、预算控制与死循环检测
+        - title: 错误恢复：工具失败、格式漂移、模型幻觉与降级重试
+        - title: 规划、反思与确定性验证闭环
+        - title: 长任务引擎：状态持久化、检查点边界与断点续跑
+        - title: 生命周期钩子（Hooks）：在概率循环里织入确定性扩展点
+        - title: Loop 实战：从零实现可中断、可恢复、支持 Hooks 的循环
+          practice: v2
+
+    - title: 第四部分：Context Engineering 上下文工程
+      items:
+        - title: 上下文的抽象、构成与预算：Context、Window 与 Memory
+          post: context-enginer
+        - title: 系统提示词、指令文件（AGENTS.md）与 Skills 的分层组织
+        - title: 历史工具结果治理：生命周期、驱逐裁剪与引用化
+        - title: 上下文压缩与摘要：触发时机、保留锚点与失真风险
+        - title: 记忆系统落地：文件式、检索式与结构化记忆的取舍
+        - title: 按需加载与主动检索：让信息在需要时才进工作台
+        - title: Prompt Caching 对上下文与工具架构的硬约束
+        - title: 上下文实战：给 Agent 加上 Cache 友好的上下文引擎
+          practice: v3
+
+    - title: 第五部分：Multi-Agent 多智能体协作
+      items:
+        - title: 何时该用多 Agent：收益、代价与单 Agent 的能力边界
+        - title: 子 Agent 作为上下文隔离手段：最值钱的多 Agent 用法
+        - title: 编排模式：主从委派、流水线、并行分治与评审制
+        - title: Agent 间通信与上下文交接：传什么、不传什么、怎么防失真
+        - title: 多 Agent 的失败模式与调试：写冲突、重复劳动与级联错误
+        - title: 多 Agent 实战：从单 Agent 拆成主从架构，实现上下文隔离
+          practice: v4
+
+    - title: 第六部分：Safety & Sandbox 安全与沙箱
+      items:
+        - title: Agent 威胁模型：能力越强，会在哪里出事
+        - title: 沙箱与隔离：文件系统、网络、进程边界与容器化实践
+        - title: 权限引擎设计：自动放行、询问、拒绝的策略与规则模型
+        - title: Prompt Injection 攻防边界：Harness 层能防什么、防不住什么
+        - title: 凭证管理、敏感数据隔离与防数据外泄
+        - title: 第三方工具、MCP 与供应链安全
+        - title: 安全实战：给 Agent 加上沙箱隔离、分级权限与红队测试
+          practice: v5
+
+    - title: 第七部分：Human-in-the-Loop 人机协同
+      items:
+        - title: 人在回路里的模式与介入触发设计：从全程陪同到事后审计
+        - title: 澄清与需求确认：什么时候该问，什么时候该直接做
+        - title: 对抗审批疲劳：信任阶梯、批量授权与交互降噪
+        - title: 副作用治理：操作可撤销、Checkpoint 回滚与不可逆防线
+        - title: 让过程透明：进度、工具调用与轨迹呈现
+        - title: 人机协同实战：审批流、状态展示与反馈回流
+          practice: v6
+
+    - title: 第八部分：Observability 可观测与评测
+      items:
+        - title: 轨迹日志与链路追踪：非确定性长链路该记什么、怎么存
+        - title: 确定性回放与调试：如何复现一次失败的 Agent 运行
+        - title: 失败分析与归因：从一次 Bad Case 抽象出一类系统缺陷
+        - title: 离线评测体系：任务集构建、Grader 设计与回归测试
+        - title: 线上监控与隐式用户反馈信号
+        - title: 成本与性能：Token、延迟与 Prompt Cache 命中的度量与优化
+        - title: 可观测实战：给 Agent 加上 Trace、回放器与最小 Eval 套件
+          practice: v7
+
+    - title: 终章：演进与收束
+      items:
+        - title: Harness 的负债与演进：模型升级后，哪些设计该删

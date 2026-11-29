@@ -109,6 +109,20 @@ export const ko: Translation = {
 	[Key.projectStatusDeveloping]: "개발 중",
 	[Key.projectStatusPublished]: "출시됨",
 	[Key.projectStatusArchived]: "보관됨",
+
+	// 칼럼 페이지
+	[Key.columns]: "칼럼",
+	[Key.columnsDescription]:
+		"체계적으로 정리한 심층 기술 칼럼을 장별로 연재합니다.",
+	[Key.columnDetails]: "목차 보기",
+	[Key.columnBack]: "칼럼 목록으로 돌아가기",
+	[Key.columnEmpty]: "아직 칼럼이 없습니다",
+	[Key.columnSearch]: "칼럼 검색",
+	[Key.columnStatusPlanning]: "계획 중",
+	[Key.columnStatusUpdating]: "연재 중",
+	[Key.columnStatusCompleted]: "완결",
+	[Key.columnUpcoming]: "예정",
+	[Key.columnPublishedOnly]: "게시된 글만",
 	[Key.guestbook]: "방명록",
 	[Key.guestbookDescription]:
 		"이곳에 흔적을 남기고 생각과 제안을 공유해 주세요",

@@ -22,7 +22,10 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 		url: "#",
 		icon: "material-symbols:article",
 		children: [
-			// 归档
+			// 专栏
+			LinkPresets.Columns,
+
+			// 全部文章
 			LinkPresets.Archive,
 
 			// 分类
@@ -30,25 +33,11 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 
 			// 标签
 			LinkPresets.Tags,
-
-			// 系列
-			LinkPresets.Series,
 		],
 	});
 
-	//社交及其子菜单
-	links.push({
-		name: "社交",
-		url: "#",
-		icon: "material-symbols:group",
-		children: [
-			// 友链
-			LinkPresets.Friends,
-
-			// 留言
-			LinkPresets.Guestbook,
-		],
-	});
+	// 项目
+	links.push(LinkPresets.Projects);
 
 	// 我的及其子菜单
 	links.push({
@@ -82,21 +71,33 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 		],
 	});
 
+	// 社交及其子菜单
+	links.push({
+		name: "社交",
+		url: "#",
+		icon: "material-symbols:group",
+		children: [
+			// 友链
+			LinkPresets.Friends,
+
+			// 留言
+			LinkPresets.Guestbook,
+		],
+	});
+
 	// 关于及其子菜单
 	links.push({
 		name: "关于",
 		url: "#",
 		icon: "material-symbols:info",
 		children: [
-			// 打赏
-			LinkPresets.Sponsor,
-
 			// 关于页面
 			LinkPresets.About,
+
+			// 打赏
+			LinkPresets.Sponsor,
 		],
 	});
-
-	links.push(LinkPresets.Projects);
 
 	return { links } as NavBarConfig;
 };
@@ -117,7 +118,7 @@ export const LinkPresets: Record<string, NavBarLink> = {
 		icon: "material-symbols:home",
 	},
 	Archive: {
-		name: "归档",
+		name: "全部文章",
 		url: "/archive/",
 		icon: "material-symbols:archive",
 	},
@@ -159,6 +160,12 @@ export const LinkPresets: Record<string, NavBarLink> = {
 		url: "/plan/",
 		icon: "material-symbols:calendar-today-rounded",
 		pageKey: "plan",
+	},
+	Columns: {
+		name: "专栏",
+		url: "/columns/",
+		icon: "material-symbols:menu-book",
+		pageKey: "columns",
 	},
 	Projects: {
 		name: "项目",

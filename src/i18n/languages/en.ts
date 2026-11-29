@@ -110,6 +110,20 @@ export const en: Translation = {
 	[Key.projectStatusDeveloping]: "In Development",
 	[Key.projectStatusPublished]: "Published",
 	[Key.projectStatusArchived]: "Archived",
+
+	// Columns showcase
+	[Key.columns]: "Columns",
+	[Key.columnsDescription]:
+		"Structured technical columns published chapter by chapter.",
+	[Key.columnDetails]: "View outline",
+	[Key.columnBack]: "Back to columns",
+	[Key.columnEmpty]: "No columns yet",
+	[Key.columnSearch]: "Search columns",
+	[Key.columnStatusPlanning]: "Planning",
+	[Key.columnStatusUpdating]: "Updating",
+	[Key.columnStatusCompleted]: "Completed",
+	[Key.columnUpcoming]: "Upcoming",
+	[Key.columnPublishedOnly]: "Published only",
 	[Key.guestbook]: "Guestbook",
 	[Key.guestbookDescription]:
 		"Welcome to leave your mark here, share your thoughts and suggestions",

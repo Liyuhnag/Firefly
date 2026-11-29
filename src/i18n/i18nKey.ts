@@ -144,6 +144,19 @@ enum I18nKey {
 	projectStatusPublished = "projectStatusPublished",
 	projectStatusArchived = "projectStatusArchived",
 
+	// 专栏页面
+	columns = "columns",
+	columnsDescription = "columnsDescription",
+	columnDetails = "columnDetails",
+	columnBack = "columnBack",
+	columnEmpty = "columnEmpty",
+	columnSearch = "columnSearch",
+	columnStatusPlanning = "columnStatusPlanning",
+	columnStatusUpdating = "columnStatusUpdating",
+	columnStatusCompleted = "columnStatusCompleted",
+	columnUpcoming = "columnUpcoming",
+	columnPublishedOnly = "columnPublishedOnly",
+
 	// 番组计划筛选和状态文本
 	bangumiTitle = "bangumiTitle",
 	bangumiSubtitle = "bangumiSubtitle",

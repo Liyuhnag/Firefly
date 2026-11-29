@@ -61,6 +61,31 @@ type ProjectData = {
 	lang: string;
 };
 
+type ColumnItem = {
+	title: string;
+	post?: { collection: "posts"; id: string };
+	note: string;
+	practice: string;
+};
+
+type ColumnPart = {
+	title: string;
+	items: ColumnItem[];
+};
+
+type ColumnData = {
+	name: string;
+	description: string;
+	image: string;
+	published?: Date;
+	draft: boolean;
+	order?: number;
+	tags: string[];
+	status: string;
+	lang: string;
+	parts: ColumnPart[];
+};
+
 type ContentCollection<T> = CollectionConfig<
 	ZodType<T>,
 	ReturnType<typeof glob | typeof file>
@@ -147,16 +172,50 @@ const projectsCollection: ContentCollection<ProjectData> = defineCollection({
 	}),
 });
 
+const columnsCollection: ContentCollection<ColumnData> = defineCollection({
+	loader: file("./src/config/columnsConfig.yaml"),
+	schema: z.object({
+		name: z.string(),
+		description: z.string().optional().default(""),
+		image: z.string().optional().default(""),
+		published: z.coerce.date().optional(),
+		draft: z.boolean().optional().default(false),
+		order: z.number().optional(),
+		tags: z.array(z.string()).optional().default([]),
+		status: z.string().optional().default(""),
+		lang: z.string().optional().default(""),
+		parts: z
+			.array(
+				z.object({
+					title: z.string(),
+					items: z
+						.array(
+							z.object({
+								title: z.string(),
+								post: reference("posts").optional(),
+								note: z.string().optional().default(""),
+								practice: z.string().optional().default(""),
+							}),
+						)
+						.default([]),
+				}),
+			)
+			.default([]),
+	}),
+});
+
 export const collections: {
 	dynamic: typeof dynamicCollection;
 	posts: typeof postsCollection;
 	spec: typeof specCollection;
 	projects: typeof projectsCollection;
+	columns: typeof columnsCollection;
 	plan: typeof planCollection;
 } = {
 	dynamic: dynamicCollection,
 	posts: postsCollection,
 	spec: specCollection,
 	projects: projectsCollection,
+	columns: columnsCollection,
 	plan: planCollection,
 };

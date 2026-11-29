@@ -118,16 +118,25 @@
     display: none !important;
   }
 
-  /* banner 桌面端非首页：整块横幅用 transform 上移 20vh（合成层动画，平滑、不触发壁纸每帧重排）。
-     与内容区 FLIP（同为 transform）同步；不用 height 过渡，避免大图重布局掉帧 */
+  /* banner 桌面端：横幅从导航栏下方（4.5rem）开始，避免导航栏遮挡图片顶部人物 */
   @media (min-width: 1024px) {
+    html[data-wallpaper-mode="banner"] #wallpaper-wrapper {
+      top: 4.5rem;
+    }
+    html[data-wallpaper-mode="banner"] .content-panel {
+      --content-top: calc(var(--banner-height-home) + 1rem);
+    }
     html[data-wallpaper-mode="banner"] body:not(.is-home) #wallpaper-wrapper {
       transform: translateY(calc(var(--banner-height-non-home) - var(--banner-height-home)));
     }
     html[data-wallpaper-mode="banner"] body:not(.is-home) .content-panel {
-      --content-top: calc(var(--banner-height-non-home) - 3.5rem);
+      --content-top: calc(var(--banner-height-non-home) + 1rem);
     }
-    /* 非首页标题反向平移：抵消 wrapper 一半的 -20vh，使标题落在缩短后 45vh 横幅的正中 */
+    /* 非首页图片反向平移：抵消 wrapper 上移的距离，避免图片顶部与人物被裁切 */
+    html[data-wallpaper-mode="banner"] body:not(.is-home) #banner-images-container {
+      transform: translateY(calc(var(--banner-height-home) - var(--banner-height-non-home)));
+    }
+    /* 非首页标题反向平移：抵消 wrapper 一半的上移距离，使标题落在缩短后横幅的正中 */
     html[data-wallpaper-mode="banner"] body:not(.is-home) #banner-overlay-container .banner-home-text-overlay,
     html[data-wallpaper-mode="banner"] body:not(.is-home) #banner-overlay-container .banner-page-title-overlay,
     html[data-wallpaper-mode="banner"] body:not(.is-home) #banner-overlay-container .banner-post-meta-overlay {
@@ -150,6 +159,7 @@
   html.is-page-transitioning #wallpaper-wrapper {
     transition: transform 220ms linear;
   }
+  html.is-page-transitioning #banner-images-container,
   html.is-page-transitioning #banner-overlay-container .banner-home-text-overlay,
   html.is-page-transitioning #banner-overlay-container .banner-page-title-overlay,
   html.is-page-transitioning #banner-overlay-container .banner-post-meta-overlay {
@@ -162,7 +172,8 @@
     transition: opacity 400ms ease, height 450ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
   }
   html[data-layout-init] .content-panel,
-  html[data-layout-init] #wallpaper-wrapper {
+  html[data-layout-init] #wallpaper-wrapper,
+  html[data-layout-init] #banner-images-container {
     transition: none !important;
   }
 }

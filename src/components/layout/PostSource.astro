@@ -1,23 +1,39 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import { getSortedProjects } from "@/utils/content-utils";
 import { siteConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
+import { columnContainsPost } from "@/utils/columns-utils";
+import { getSortedColumns, getSortedProjects } from "@/utils/content-utils";
 import { getCategoryUrl, removeFileExtension, url } from "@/utils/url-utils";
 
 interface Props {
 	entry: CollectionEntry<"posts">;
 }
 const { entry } = Astro.props;
-const projects = siteConfig.pages.projects ? (await getSortedProjects()).filter(({ data }) =>
-	Object.values(data.pages).some((refs) => refs.some((ref) => ref.id === entry.id))
-) : [];
+const projects = siteConfig.pages.projects
+	? (await getSortedProjects()).filter(({ data }) =>
+			Object.values(data.pages).some((refs) =>
+				refs.some((ref) => ref.id === entry.id),
+			),
+		)
+	: [];
+const columns = siteConfig.pages.columns
+	? (await getSortedColumns()).filter((column) =>
+			columnContainsPost(column, entry.id),
+		)
+	: [];
 ---
 <p class="text-sm text-50">
-  {projects.length ? "来自项目" : "来自分类"} · {projects.length ? projects.map((project, index) => (
-    <>{index > 0 && "、"}<a href={url(`/projects/${removeFileExtension(project.id)}/`)} class="text-(--primary) hover:underline">{project.data.name}</a></>
-  )) : (
-    <a href={getCategoryUrl(entry.data.category)} class="text-(--primary) hover:underline">{entry.data.category?.trim() || i18n(I18nKey.uncategorized)}</a>
+  {projects.length ? (
+    <>来自项目 · {projects.map((project, index) => (
+      <>{index > 0 && "、"}<a href={url(`/projects/${removeFileExtension(project.id)}/`)} class="text-(--primary) hover:underline">{project.data.name}</a></>
+    ))}</>
+  ) : columns.length ? (
+    <>来自专栏 · {columns.map((column, index) => (
+      <>{index > 0 && "、"}<a href={url(`/columns/${removeFileExtension(column.id)}/`)} class="text-(--primary) hover:underline">{column.data.name}</a></>
+    ))}</>
+  ) : (
+    <>来自分类 · <a href={getCategoryUrl(entry.data.category)} class="text-(--primary) hover:underline">{entry.data.category?.trim() || i18n(I18nKey.uncategorized)}</a></>
   )}
 </p>

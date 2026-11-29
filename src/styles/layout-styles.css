@@ -292,9 +292,14 @@ html[data-wallpaper-mode="banner"] #wallpaper-wrapper {
    --banner-height-extend 变量已废弃不再定义，旧补偿 calc(-1 * var(...)) 计算时非法
    会让 top 回退为 auto，非 sticky 导航栏（top-row 在文档流中占位）时 banner 会被推到
    top-row 下方导致横幅整体下移、顶部空白 */
-@media (min-width: 641px) {
+@media (min-width: 641px) and (max-width: 1023px) {
     html[data-wallpaper-mode="banner"] #wallpaper-wrapper {
         top: 0 !important;
+    }
+}
+@media (min-width: 1024px) {
+    html[data-wallpaper-mode="banner"] #wallpaper-wrapper {
+        top: 4.5rem !important;
     }
 }
 /* fullscreen / overlay：首帧即显示（尺寸/定位由各自规则处理） */

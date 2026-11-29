@@ -109,6 +109,20 @@ export const ja: Translation = {
 	[Key.projectStatusDeveloping]: "開発中",
 	[Key.projectStatusPublished]: "公開済み",
 	[Key.projectStatusArchived]: "アーカイブ",
+
+	// コラムページ
+	[Key.columns]: "コラム",
+	[Key.columnsDescription]:
+		"体系的にまとめた技術コラムを章ごとに連載しています。",
+	[Key.columnDetails]: "目次を見る",
+	[Key.columnBack]: "コラム一覧へ戻る",
+	[Key.columnEmpty]: "コラムはまだありません",
+	[Key.columnSearch]: "コラムを検索",
+	[Key.columnStatusPlanning]: "計画中",
+	[Key.columnStatusUpdating]: "連載中",
+	[Key.columnStatusCompleted]: "完結",
+	[Key.columnUpcoming]: "公開予定",
+	[Key.columnPublishedOnly]: "公開済みのみ",
 	[Key.guestbook]: "ゲストブック",
 	[Key.guestbookDescription]:
 		"ここに足跡を残して、あなたの考えや提案を共有してください",

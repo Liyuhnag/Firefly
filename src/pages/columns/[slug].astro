@@ -1,0 +1,350 @@
+---
+import { Icon } from "astro-icon/components";
+import CoverImage from "@/components/common/CoverImage.astro";
+import { siteConfig } from "@/config";
+import I18nKey from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import {
+	getColumnStatusMeta,
+	resolveColumnOutline,
+} from "@/utils/columns-utils";
+import { getSortedColumns } from "@/utils/content-utils";
+import { formatDateToYYYYMMDD } from "@/utils/date-utils";
+import {
+	resolveProjectImage,
+	resolveProjectImageAbsolute,
+} from "@/utils/projects-utils";
+import {
+	getFileDirFromPath,
+	removeFileExtension,
+	url,
+} from "@/utils/url-utils";
+
+if (!siteConfig.pages.columns) {
+	return Astro.redirect("/404/");
+}
+
+export async function getStaticPaths() {
+	const columns = await getSortedColumns();
+	return columns.map((entry) => ({
+		params: { slug: removeFileExtension(entry.id) },
+		props: { entry },
+	}));
+}
+
+const { entry } = Astro.props;
+const { name: title, description, published, tags, status } = entry.data;
+
+const coverFilePath = entry.data.image.startsWith("assets/")
+	? ""
+	: entry.filePath;
+const coverOg = await resolveProjectImageAbsolute(
+	entry.data.image,
+	coverFilePath,
+);
+const coverLightboxSrc = await resolveProjectImage(
+	entry.data.image,
+	coverFilePath,
+);
+const coverBasePath = getFileDirFromPath(coverFilePath || "");
+
+const statusMeta = status ? getColumnStatusMeta(status) : null;
+const outline = await resolveColumnOutline(entry);
+const progressPercent =
+	outline.totalCount > 0
+		? Math.round((outline.publishedCount / outline.totalCount) * 100)
+		: 0;
+const practiceCount = outline.parts.reduce(
+	(sum, part) => sum + part.items.filter((item) => item.practice).length,
+	0,
+);
+const tocHeadings = outline.parts.map((part, idx) => ({
+	depth: 2,
+	slug: `column-part-${idx + 1}`,
+	text: part.title,
+}));
+---
+
+<MainGridLayout
+	title={title}
+	description={description || title}
+	lang={entry.data.lang || undefined}
+	setOGTypeArticle={true}
+	postCoverImage={coverOg}
+	headings={tocHeadings}
+>
+	<div class="flex w-full rounded-(--radius-large) overflow-hidden relative mb-4">
+		<div id="post-container" class="card-base z-10 px-6 md:px-9 pt-6 pb-6 relative w-full">
+			<!-- 返回列表 -->
+			<a
+				href={url("/columns/")}
+				class="inline-flex items-center gap-1.5 text-sm text-(--primary) hover:underline mb-4"
+			>
+				<Icon name="material-symbols:arrow-back" class="text-base" />
+				{i18n(I18nKey.columnBack)}
+			</a>
+
+			<!-- 专栏头部 -->
+			<div class="mb-6" data-pagefind-body>
+				<div class="flex items-center gap-3 flex-wrap">
+					<div
+						data-pagefind-weight="10"
+						data-pagefind-meta="title"
+						class="text-3xl md:text-[2.25rem]/[2.75rem] font-bold leading-tight text-neutral-900 dark:text-neutral-100"
+					>
+						{title}
+					</div>
+					{statusMeta && (
+						<span class={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-medium ${statusMeta.className}`}>
+							{statusMeta.icon && <Icon name={statusMeta.icon} class="text-base" />}
+							{statusMeta.label}
+						</span>
+					)}
+				</div>
+
+				<div class="flex flex-wrap items-center gap-x-4 gap-y-2 mt-3">
+					{published && (
+						<div class="flex items-center">
+							<div class="meta-icon">
+								<Icon name="material-symbols:calendar-today-outline-rounded" class="text-xl" />
+							</div>
+							<time datetime={published.toISOString()} class="text-50 text-sm font-medium">
+								{formatDateToYYYYMMDD(published)}
+							</time>
+						</div>
+					)}
+					{tags.length > 0 && (
+						<div class="flex flex-wrap items-center gap-1.5">
+							{tags.map((tag) => (
+								<span class="rounded-lg bg-(--primary)/10 text-(--primary) px-2.5 py-0.5 text-xs font-medium">
+									#{tag}
+								</span>
+							))}
+						</div>
+					)}
+				</div>
+
+				{description && (
+					<p class="mt-4 text-neutral-600 dark:text-neutral-400 leading-relaxed">
+						{description}
+					</p>
+				)}
+
+				{entry.data.image && (
+					<div class="mt-4">
+						<div
+							data-fancybox="column-cover"
+							data-src={coverLightboxSrc}
+							data-type="image"
+							class="relative block w-full cursor-pointer overflow-hidden rounded-xl"
+						>
+							<CoverImage
+								src={entry.data.image}
+								basePath={coverBasePath}
+								alt={title}
+								class="w-full"
+								preview={false}
+								naturalHeight
+							/>
+						</div>
+					</div>
+				)}
+
+				<!-- 更新进度条 -->
+				{outline.totalCount > 0 && (
+					<div class="mt-5 rounded-xl border border-(--line-divider) px-4 py-3.5 bg-black/[0.02] dark:bg-white/[0.02]">
+						<div class="flex flex-wrap items-center justify-between gap-2 text-sm mb-2">
+							<span class="font-medium text-75">
+								连载进度：已更新 <strong class="text-(--primary) tabular-nums">{outline.publishedCount}</strong> / {outline.totalCount} 篇
+							</span>
+							<span class="text-xs font-semibold text-(--primary) tabular-nums">
+								{progressPercent}%
+							</span>
+						</div>
+						<div class="h-2 w-full rounded-full bg-black/5 dark:bg-white/10 overflow-hidden">
+							<div
+								class="h-full rounded-full bg-(--primary) transition-all duration-300"
+								style={`width: ${progressPercent}%`}
+							/>
+						</div>
+					</div>
+				)}
+			</div>
+
+			<!-- 专栏目录 -->
+			<section>
+				<column-outline class="block">
+					<div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3 border-b border-(--line-divider)">
+						<h2 class="text-xl font-bold text-90">专栏目录</h2>
+						<fieldset class="min-w-0">
+							<legend class="sr-only">章节筛选</legend>
+							<div class="flex flex-wrap gap-1.5">
+								<label class="relative inline-flex cursor-pointer">
+									<input class="peer sr-only" type="radio" name="column-mode" value="all" checked />
+									<span class="flex min-h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-75 hover:bg-(--primary)/5 peer-checked:bg-(--primary)/15 peer-checked:text-(--primary) peer-checked:font-semibold transition">
+										{i18n(I18nKey.all)}
+										<span class="tabular-nums opacity-70">{outline.totalCount}</span>
+									</span>
+								</label>
+								<label class="relative inline-flex cursor-pointer">
+									<input class="peer sr-only" type="radio" name="column-mode" value="published" />
+									<span class="flex min-h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-75 hover:bg-(--primary)/5 peer-checked:bg-(--primary)/15 peer-checked:text-(--primary) peer-checked:font-semibold transition">
+										{i18n(I18nKey.columnPublishedOnly)}
+										<span class="tabular-nums opacity-70">{outline.publishedCount}</span>
+									</span>
+								</label>
+								{practiceCount > 0 && (
+									<label class="relative inline-flex cursor-pointer">
+										<input class="peer sr-only" type="radio" name="column-mode" value="practice" />
+										<span class="flex min-h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-75 hover:bg-(--primary)/5 peer-checked:bg-(--primary)/15 peer-checked:text-(--primary) peer-checked:font-semibold transition">
+											实战演进
+											<span class="tabular-nums opacity-70">{practiceCount}</span>
+										</span>
+									</label>
+								)}
+							</div>
+						</fieldset>
+					</div>
+
+					<div class="markdown-content flex flex-col gap-6">
+						{outline.parts.map((part, partIndex) => (
+							<div class="column-part" data-part>
+								<div class="flex items-center justify-between gap-2 mb-2.5 px-1">
+									<h2
+										id={`column-part-${partIndex + 1}`}
+										class="text-base md:text-lg font-bold text-90 flex items-center gap-2 scroll-mt-24"
+									>
+										<span class="inline-block w-1.5 h-4 rounded-full bg-(--primary)" aria-hidden="true" />
+										{part.title}
+									</h2>
+									<span class="text-xs text-50 tabular-nums shrink-0">
+										{part.publishedCount} / {part.totalCount}
+									</span>
+								</div>
+
+								<ol class="flex flex-col rounded-xl border border-(--line-divider) overflow-hidden divide-y divide-dashed divide-(--line-divider)">
+									{part.items.map((item) => (
+										<li
+											data-item
+											data-published={String(item.published)}
+											data-practice={String(Boolean(item.practice))}
+										>
+											{item.published ? (
+												<a
+													href={item.href}
+													class="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-(--primary)/5"
+												>
+													<span class="shrink-0 w-7 h-7 rounded-lg bg-(--primary)/12 text-(--primary) flex items-center justify-center text-xs font-bold tabular-nums">
+														{String(item.index).padStart(2, "0")}
+													</span>
+													<span class="flex-1 min-w-0">
+														<span class="flex items-center gap-2 flex-wrap">
+															{item.practice && (
+																<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[11px] font-semibold bg-(--primary) text-white dark:text-black/80">
+																	<Icon name="material-symbols:code" class="text-xs" />
+																	实战 {item.practice}
+																</span>
+															)}
+															<span class="font-semibold text-sm md:text-[0.95rem] text-90 group-hover:text-(--primary) transition-colors">
+																{item.title}
+															</span>
+														</span>
+														{item.note && (
+															<span class="block text-xs text-50 mt-0.5">{item.note}</span>
+														)}
+													</span>
+													{item.date && (
+														<time datetime={item.date} class="hidden sm:inline text-xs text-50 tabular-nums shrink-0">
+															{item.date}
+														</time>
+													)}
+													<Icon
+														name="material-symbols:chevron-right-rounded"
+														class="shrink-0 text-xl text-30 group-hover:text-(--primary) group-hover:translate-x-0.5 transition"
+													/>
+												</a>
+											) : (
+												<div class="flex items-center gap-3 px-4 py-3 opacity-65">
+													<span class="shrink-0 w-7 h-7 rounded-lg bg-black/5 dark:bg-white/10 text-50 flex items-center justify-center text-xs font-bold tabular-nums">
+														{String(item.index).padStart(2, "0")}
+													</span>
+													<span class="flex-1 min-w-0">
+														<span class="flex items-center gap-2 flex-wrap">
+															{item.practice && (
+																<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[11px] font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400">
+																	<Icon name="material-symbols:code" class="text-xs" />
+																	实战 {item.practice}
+																</span>
+															)}
+															<span class="font-medium text-sm md:text-[0.95rem] text-75">
+																{item.title}
+															</span>
+														</span>
+														{item.note && (
+															<span class="block text-xs text-50 mt-0.5">{item.note}</span>
+														)}
+													</span>
+													<span class="shrink-0 text-xs px-2 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-50">
+														{i18n(I18nKey.columnUpcoming)}
+													</span>
+												</div>
+											)}
+										</li>
+									))}
+								</ol>
+							</div>
+						))}
+					</div>
+
+					<div class="column-outline-empty hidden flex-col items-center justify-center py-10 text-neutral-400 dark:text-neutral-500">
+						<Icon name="material-symbols:search-off-rounded" class="text-4xl mb-2" />
+						<div class="text-sm">{i18n(I18nKey.searchNoResults)}</div>
+					</div>
+				</column-outline>
+			</section>
+		</div>
+	</div>
+</MainGridLayout>
+
+<script>
+	class ColumnOutline extends HTMLElement {
+		connectedCallback() {
+			const filter = () => {
+				const mode =
+					this.querySelector<HTMLInputElement>("input[name='column-mode']:checked")
+						?.value || "all";
+				let anyVisible = false;
+
+				for (const part of this.querySelectorAll<HTMLElement>("[data-part]")) {
+					let partHasVisible = false;
+					for (const item of part.querySelectorAll<HTMLElement>("[data-item]")) {
+						const isPublished = item.dataset.published === "true";
+						const isPractice = item.dataset.practice === "true";
+						const visible =
+							mode === "all" ||
+							(mode === "published" && isPublished) ||
+							(mode === "practice" && isPractice);
+						item.hidden = !visible;
+						if (visible) {
+							partHasVisible = true;
+							anyVisible = true;
+						}
+					}
+					part.hidden = !partHasVisible;
+				}
+
+				const empty = this.querySelector<HTMLElement>(".column-outline-empty");
+				if (empty) {
+					empty.classList.toggle("hidden", anyVisible);
+					empty.classList.toggle("flex", !anyVisible);
+				}
+			};
+			this.onchange = filter;
+			filter();
+		}
+	}
+	if (!customElements.get("column-outline")) {
+		customElements.define("column-outline", ColumnOutline);
+	}
+</script>
