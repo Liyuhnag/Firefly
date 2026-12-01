@@ -93,5 +93,7 @@
   "src:content/posts/images/fc-semantic-gaps.png": "b9bbbabcc2b8c6c6b3",
   "src:content/posts/images/fc-provider-adapter-arch.png": "acc8c8c2c4b8c6cbb6",
   "src:content/posts/images/fc-adapter-boundaries.png": "bac5bdd0c2b6d0c3b2",
-  "src:content/posts/images/fc-v0-minimal-architecture.png": "b4c7bfcac8bec6c7b9"
+  "src:content/posts/images/fc-v0-minimal-architecture.png": "b4c7bfcac8bec6c7b9",
+  "src:assets/images/columns/redis-handdrawn-cover.png": "cbb4aacbbcafbdb2a7",
+  "src:assets/images/columns/message-queue-handdrawn-cover.png": "c5c6c2c8c8c6cec7be"
 }
