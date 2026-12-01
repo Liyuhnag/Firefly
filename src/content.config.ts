@@ -68,10 +68,12 @@ type ColumnItem = {
 	practice: string;
 };
 
-type ColumnPart = {
+type ColumnSection = {
 	title: string;
 	items: ColumnItem[];
 };
+
+type ColumnPart = ColumnSection & { sections: ColumnSection[] };
 
 type ColumnData = {
 	name: string;
@@ -172,6 +174,20 @@ const projectsCollection: ContentCollection<ProjectData> = defineCollection({
 	}),
 });
 
+const columnSectionSchema = z.object({
+	title: z.string(),
+	items: z
+		.array(
+			z.object({
+				title: z.string(),
+				post: reference("posts").optional(),
+				note: z.string().optional().default(""),
+				practice: z.string().optional().default(""),
+			}),
+		)
+		.default([]),
+});
+
 const columnsCollection: ContentCollection<ColumnData> = defineCollection({
 	loader: file("./src/config/columnsConfig.yaml"),
 	schema: z.object({
@@ -186,18 +202,8 @@ const columnsCollection: ContentCollection<ColumnData> = defineCollection({
 		lang: z.string().optional().default(""),
 		parts: z
 			.array(
-				z.object({
-					title: z.string(),
-					items: z
-						.array(
-							z.object({
-								title: z.string(),
-								post: reference("posts").optional(),
-								note: z.string().optional().default(""),
-								practice: z.string().optional().default(""),
-							}),
-						)
-						.default([]),
+				columnSectionSchema.extend({
+					sections: z.array(columnSectionSchema).default([]),
 				}),
 			)
 			.default([]),

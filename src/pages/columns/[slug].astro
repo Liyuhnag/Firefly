@@ -63,14 +63,20 @@ const progressPercent =
 		? Math.round((outline.publishedCount / outline.totalCount) * 100)
 		: 0;
 const practiceCount = outline.parts.reduce(
-	(sum, part) => sum + part.items.filter((item) => item.practice).length,
+	(sum, part) => sum + [part, ...part.sections].reduce((count, section) => count + section.items.filter((item) => item.practice).length, 0),
 	0,
 );
-const tocHeadings = outline.parts.map((part, idx) => ({
-	depth: 2,
-	slug: `column-part-${idx + 1}`,
-	text: part.title,
-}));
+const tocHeadings = outline.parts.flatMap((part, idx) => {
+	const slug = `column-part-${idx + 1}`;
+	return [
+		{ depth: 2, slug, text: part.title },
+		...part.sections.map((section, i) => ({
+			depth: 3,
+			slug: `${slug}-section-${i + 1}`,
+			text: section.title,
+		})),
+	];
+});
 ---
 
 <MainGridLayout
@@ -222,7 +228,7 @@ const tocHeadings = outline.parts.map((part, idx) => ({
 								<div class="flex items-center justify-between gap-2 mb-2.5 px-1">
 									<h2
 										id={`column-part-${partIndex + 1}`}
-										class="text-base md:text-lg font-bold text-90 flex items-center gap-2 scroll-mt-24"
+										class="text-xl md:text-2xl font-bold text-90 flex items-center gap-2 scroll-mt-24"
 									>
 										<span class="inline-block w-1.5 h-4 rounded-full bg-(--primary)" aria-hidden="true" />
 										{part.title}
@@ -232,8 +238,15 @@ const tocHeadings = outline.parts.map((part, idx) => ({
 									</span>
 								</div>
 
+								{[part, ...part.sections].map((section, index) => section.items.length > 0 && (
+								<div data-section class={index > 0 ? "mt-5 ms-1 md:ms-3 ps-3 md:ps-5 border-s-2 border-(--line-divider)" : ""}>
+								{index > 0 && (
+									<h3 id={`column-part-${partIndex + 1}-section-${index}`} class="mb-2 text-base md:text-lg font-semibold text-75 scroll-mt-24">
+										{section.title}
+									</h3>
+								)}
 								<ol class="flex flex-col rounded-xl border border-(--line-divider) overflow-hidden divide-y divide-dashed divide-(--line-divider)">
-									{part.items.map((item) => (
+									{section.items.map((item) => (
 										<li
 											data-item
 											data-published={String(item.published)}
@@ -302,6 +315,8 @@ const tocHeadings = outline.parts.map((part, idx) => ({
 										</li>
 									))}
 								</ol>
+								</div>
+								))}
 							</div>
 						))}
 					</div>
@@ -339,6 +354,9 @@ const tocHeadings = outline.parts.map((part, idx) => ({
 							partHasVisible = true;
 							anyVisible = true;
 						}
+					}
+					for (const section of part.querySelectorAll<HTMLElement>("[data-section]")) {
+						section.hidden = !section.querySelector("[data-item]:not([hidden])");
 					}
 					part.hidden = !partHasVisible;
 				}

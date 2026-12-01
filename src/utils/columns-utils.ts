@@ -83,11 +83,15 @@ export type ResolvedColumnItem = {
 	published: boolean;
 };
 
-export type ResolvedColumnPart = {
+type ResolvedColumnSection = {
 	title: string;
 	items: ResolvedColumnItem[];
 	publishedCount: number;
 	totalCount: number;
+};
+
+export type ResolvedColumnPart = ResolvedColumnSection & {
+	sections: ResolvedColumnSection[];
 };
 
 export type ResolvedColumnOutline = {
@@ -105,12 +109,11 @@ export async function resolveColumnOutline(
 	let cursor = 0;
 	let publishedCount = 0;
 
-	const parts: ResolvedColumnPart[] = [];
-	for (const part of entry.data.parts) {
+	async function resolveSection(part: CollectionEntry<"columns">["data"]["parts"][number]["sections"][number]) {
 		const items: ResolvedColumnItem[] = [];
 		let partPublished = 0;
 
-		for (const item of part.items) {
+		for (const item of part.items ?? []) {
 			cursor += 1;
 			let href = "";
 			let date = "";
@@ -143,12 +146,25 @@ export async function resolveColumnOutline(
 			});
 		}
 
-		parts.push({
+		return {
 			title: part.title,
 			items,
 			publishedCount: partPublished,
 			totalCount: items.length,
-		});
+		};
+	}
+
+	const parts: ResolvedColumnPart[] = [];
+	for (const part of entry.data.parts) {
+		const resolved = await resolveSection(part);
+		const sections: ResolvedColumnSection[] = [];
+		for (const section of part.sections ?? []) {
+			const child = await resolveSection(section);
+			resolved.totalCount += child.totalCount;
+			resolved.publishedCount += child.publishedCount;
+			sections.push(child);
+		}
+		parts.push({ ...resolved, sections });
 	}
 
 	return {
@@ -166,6 +182,8 @@ export function columnContainsPost(
 	postId: string,
 ): boolean {
 	return entry.data.parts.some((part) =>
-		part.items.some((item) => item.post?.id === postId),
+		[part, ...(part.sections ?? [])].some((section) =>
+			section.items?.some((item) => item.post?.id === postId),
+		),
 	);
 }
