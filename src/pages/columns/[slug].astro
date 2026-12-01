@@ -234,17 +234,20 @@ const tocHeadings = outline.parts.flatMap((part, idx) => {
 										{part.title}
 									</h2>
 									<span class="text-xs text-50 tabular-nums shrink-0">
-										{part.publishedCount} / {part.totalCount}
+										{part.totalCount ? `${part.publishedCount} / ${part.totalCount}` : "篇目待定"}
 									</span>
 								</div>
 
-								{[part, ...part.sections].map((section, index) => section.items.length > 0 && (
+								{[part, ...part.sections].map((section, index) => (index > 0 || section.items.length > 0) && (
 								<div data-section class={index > 0 ? "mt-5 ms-1 md:ms-3 ps-3 md:ps-5 border-s-2 border-(--line-divider)" : ""}>
 								{index > 0 && (
 									<h3 id={`column-part-${partIndex + 1}-section-${index}`} class="mb-2 text-base md:text-lg font-semibold text-75 scroll-mt-24">
 										{section.title}
 									</h3>
 								)}
+								{section.items.length === 0 ? (
+									<p class="text-xs text-50">篇目待定</p>
+								) : (
 								<ol class="flex flex-col rounded-xl border border-(--line-divider) overflow-hidden divide-y divide-dashed divide-(--line-divider)">
 									{section.items.map((item) => (
 										<li
@@ -315,6 +318,7 @@ const tocHeadings = outline.parts.flatMap((part, idx) => {
 										</li>
 									))}
 								</ol>
+								)}
 								</div>
 								))}
 							</div>
@@ -341,7 +345,7 @@ const tocHeadings = outline.parts.flatMap((part, idx) => {
 				let anyVisible = false;
 
 				for (const part of this.querySelectorAll<HTMLElement>("[data-part]")) {
-					let partHasVisible = false;
+					let partHasVisible = mode === "all";
 					for (const item of part.querySelectorAll<HTMLElement>("[data-item]")) {
 						const isPublished = item.dataset.published === "true";
 						const isPractice = item.dataset.practice === "true";
@@ -352,13 +356,13 @@ const tocHeadings = outline.parts.flatMap((part, idx) => {
 						item.hidden = !visible;
 						if (visible) {
 							partHasVisible = true;
-							anyVisible = true;
 						}
 					}
 					for (const section of part.querySelectorAll<HTMLElement>("[data-section]")) {
-						section.hidden = !section.querySelector("[data-item]:not([hidden])");
+						section.hidden = mode !== "all" && !section.querySelector("[data-item]:not([hidden])");
 					}
 					part.hidden = !partHasVisible;
+					anyVisible ||= partHasVisible;
 				}
 
 				const empty = this.querySelector<HTMLElement>(".column-outline-empty");
