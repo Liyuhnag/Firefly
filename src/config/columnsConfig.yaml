@@ -118,6 +118,7 @@ redis:
     - title: 基础篇
       items:
         - title: Redis 总览：从一个键值对到一个集群
+          post: redis-overview
           note: 从缓存、计数器、排行榜和消息队列认识 Redis，再串起数据类型、性能、持久化、主从复制和切片集群。
         - title: Redis 的数据类型与基本用法
           note: 用 String 计数、Hash 存对象字段、List 维护列表、Set 去重、ZSet 排行、Stream 记录事件。每种类型配一个例子和常用命令。
