@@ -9,6 +9,7 @@ Harness:
   - context-enginer
   - harness-engineering
   - function-calling-and-provider-adapter
+  - mcp-and-tool-protocol
 智能体开发:
   - intent-recognition
   - interrupt

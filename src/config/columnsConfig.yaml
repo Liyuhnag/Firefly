@@ -27,6 +27,7 @@ agent-harness:
           post: function-calling-and-provider-adapter
           note: 附 v0：最小 ReAct
         - title: MCP 与工具协议：适用场景、边界与真实坑点
+          post: mcp-and-tool-protocol
         - title: 工具设计原则：粒度、命名、描述与语义边界
           note: 含 Bash、文件编辑案例
         - title: 工具返回值与执行契约：截断、分页、错误信息、超时与幂等
