@@ -23,6 +23,7 @@ Redis:
 建站记录:
   - taibai-blog-deployment
 消息队列:
+  - why-message-queues
   - task-redelivery-handling
 项目:
   - shu-zi-yun-wei-zhu-shou
